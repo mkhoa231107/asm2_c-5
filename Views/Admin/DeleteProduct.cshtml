@@ -1,0 +1,55 @@
+﻿@model ASM1.Models.Product
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Xác nhận xóa sản phẩm
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>Cảnh báo!</strong> Bạn có chắc chắn muốn xóa sản phẩm này không? Hành động này không thể hoàn tác!
+                    </div>
+
+                    <div class="mb-3">
+                        <h5>Thông tin sản phẩm:</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">Tên sản phẩm:</dt>
+                            <dd class="col-sm-8">@Model.ProductName</dd>
+
+                            <dt class="col-sm-4">Mô tả:</dt>
+                            <dd class="col-sm-8">@Model.Description</dd>
+
+                            <dt class="col-sm-4">Giá:</dt>
+                            <dd class="col-sm-8 text-success fw-bold">$@Model.Price</dd>
+
+                            <dt class="col-sm-4">Tồn kho:</dt>
+                            <dd class="col-sm-8">@Model.Stock</dd>
+
+                            <dt class="col-sm-4">Danh mục:</dt>
+                            <dd class="col-sm-8">@(Model.Category?.CategoryName ?? "N/A")</dd>
+                        </dl>
+                    </div>
+
+                    <form asp-action="DeleteProduct" method="post">
+                        <input type="hidden" asp-for="ProductId" />
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Products" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Hủy
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Xác nhận xóa
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

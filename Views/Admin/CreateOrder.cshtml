@@ -1,0 +1,260 @@
+﻿@model ASM1.Controllers.CreateOrderViewModel
+@{
+    ViewData["Title"] = "Thêm Đơn Hàng";
+    var users = ViewBag.Users as List<ASM1.Models.ApplicationUser>;
+    var products = ViewBag.Products as List<ASM1.Models.Product>;
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">
+                <i class="bi bi-plus-circle"></i> Thêm Đơn Hàng Mới
+            </h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="CreateOrder" method="post" id="orderForm">
+                @Html.AntiForgeryToken()
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <div class="row">
+                    <!-- Thông tin khách hàng -->
+                    <div class="col-md-6">
+                        <h5 class="mb-3"><i class="bi bi-person"></i> Thông Tin Khách Hàng</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Chọn Khách Hàng <span class="text-danger">*</span></label>
+                            <select name="UserId" class="form-select" required id="userSelect">
+                                <option value="">-- Chọn khách hàng --</option>
+                                @foreach (var user in users)
+                                {
+                                    <option value="@user.Id"
+                                            data-fullname="@(user.FullName ?? user.UserName)"
+                                            data-phone="@(user.PhoneNumber ?? "")">
+                                        @user.UserName (@user.Email)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tên Người Nhận <span class="text-danger">*</span></label>
+                            <input type="text" name="ReceiverName" class="form-control" required id="receiverName" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Số Điện Thoại <span class="text-danger">*</span></label>
+                            <input type="text" name="PhoneNumber" class="form-control" required id="phoneNumber" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Địa Chỉ Giao Hàng <span class="text-danger">*</span></label>
+                            <textarea name="ShippingAddress" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ghi Chú</label>
+                            <textarea name="Note" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Trạng Thái</label>
+                            <select name="Status" class="form-select">
+                                <option value="Pending">Chờ xử lý</option>
+                                <option value="Processing">Đang xử lý</option>
+                                <option value="Shipped">Đã giao</option>
+                                <option value="Delivered">Hoàn thành</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Chọn sản phẩm -->
+                    <div class="col-md-6">
+                        <h5 class="mb-3"><i class="bi bi-cart"></i> Chọn Sản Phẩm</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Thêm Sản Phẩm</label>
+                            <div class="input-group">
+                                <select class="form-select" id="productSelect">
+                                    <option value="">-- Chọn sản phẩm --</option>
+                                    @foreach (var product in products)
+                                    {
+                                        <option value="@product.ProductId"
+                                                data-name="@product.ProductName"
+                                                data-price="@product.Price"
+                                                data-stock="@product.Stock">
+                                            @product.ProductName - $@product.Price (Còn: @product.Stock)
+                                        </option>
+                                    }
+                                </select>
+                                <button type="button" class="btn btn-success" onclick="addProduct()">
+                                    <i class="bi bi-plus"></i> Thêm
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="selectedProducts" class="border rounded p-3 bg-light">
+                            <h6>Sản Phẩm Đã Chọn:</h6>
+                            <div id="productList">
+                                <p class="text-muted mb-0">Chưa có sản phẩm nào</p>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <strong>Tổng Cộng:</strong>
+                                <strong class="text-success fs-5" id="totalAmount">$0.00</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Tạo Đơn Hàng
+                    </button>
+                    <a asp-action="Orders" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedProducts = [];
+        let productIndex = 0;
+
+        // Auto-fill receiver info when selecting user
+        document.getElementById('userSelect').addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const fullname = selectedOption.getAttribute('data-fullname');
+            const phone = selectedOption.getAttribute('data-phone');
+
+            if (fullname) {
+                document.getElementById('receiverName').value = fullname;
+            }
+            if (phone) {
+                document.getElementById('phoneNumber').value = phone;
+            }
+        });
+
+        function addProduct() {
+            const select = document.getElementById('productSelect');
+            const selectedOption = select.options[select.selectedIndex];
+
+            if (!selectedOption.value) {
+                alert('Vui lòng chọn sản phẩm!');
+                return;
+            }
+
+            const productId = selectedOption.value;
+            const productName = selectedOption.getAttribute('data-name');
+            const productPrice = parseFloat(selectedOption.getAttribute('data-price'));
+            const stock = parseInt(selectedOption.getAttribute('data-stock'));
+
+            // Check if product already added
+            const existing = selectedProducts.find(p => p.productId == productId);
+            if (existing) {
+                alert('Sản phẩm này đã được thêm!');
+                return;
+            }
+
+            const product = {
+                index: productIndex++,
+                productId: productId,
+                productName: productName,
+                price: productPrice,
+                quantity: 1,
+                stock: stock
+            };
+
+            selectedProducts.push(product);
+            renderProducts();
+            select.selectedIndex = 0;
+        }
+
+        function removeProduct(index) {
+            selectedProducts = selectedProducts.filter(p => p.index !== index);
+            renderProducts();
+        }
+
+        function updateQuantity(index, quantity) {
+            const product = selectedProducts.find(p => p.index === index);
+            if (product) {
+                quantity = parseInt(quantity);
+                if (quantity > product.stock) {
+                    alert(`Chỉ còn ${product.stock} sản phẩm trong kho!`);
+                    return;
+                }
+                if (quantity < 1) {
+                    quantity = 1;
+                }
+                product.quantity = quantity;
+                renderProducts();
+            }
+        }
+
+        function renderProducts() {
+            const listDiv = document.getElementById('productList');
+
+            if (selectedProducts.length === 0) {
+                listDiv.innerHTML = '<p class="text-muted mb-0">Chưa có sản phẩm nào</p>';
+                document.getElementById('totalAmount').textContent = '$0.00';
+                return;
+            }
+
+            let html = '<div class="list-group">';
+            let total = 0;
+
+            selectedProducts.forEach(product => {
+                const subtotal = product.price * product.quantity;
+                total += subtotal;
+
+                html += `
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="flex-grow-1">
+                                <strong>${product.productName}</strong><br>
+                                <small class="text-muted">$${product.price.toFixed(2)} x
+                                    <input type="number"
+                                           value="${product.quantity}"
+                                           min="1"
+                                           max="${product.stock}"
+                                           onchange="updateQuantity(${product.index}, this.value)"
+                                           style="width: 60px"
+                                           class="form-control form-control-sm d-inline">
+                                    = <strong class="text-success">$${subtotal.toFixed(2)}</strong>
+                                </small>
+                                <input type="hidden" name="OrderItems[${product.index}].ProductId" value="${product.productId}">
+                                <input type="hidden" name="OrderItems[${product.index}].Quantity" value="${product.quantity}">
+                            </div>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="removeProduct(${product.index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            listDiv.innerHTML = html;
+            document.getElementById('totalAmount').textContent = '$' + total.toFixed(2);
+        }
+
+        // Validate form before submit
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            if (selectedProducts.length === 0) {
+                e.preventDefault();
+                alert('Vui lòng chọn ít nhất một sản phẩm!');
+            }
+        });
+    </script>
+}

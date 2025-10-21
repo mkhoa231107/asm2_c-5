@@ -1,0 +1,45 @@
+﻿@model IEnumerable<ASM1.Models.Product>
+@{
+    ViewData["Title"] = "Home Page";
+}
+<div class="text-center py-5" style="background: linear-gradient(135deg, var(--primary-color), #6c5ce7); color: white;">
+    <h1 class="display-3 fw-bold">Welcome to ECommerceApp</h1>
+    <p class="lead">Explore our wide range of premium products!</p>
+    <a asp-controller="Product" asp-action="Index" class="btn btn-light btn-lg btn-custom mt-3">Shop Now</a>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="container my-5">
+        <h2 class="text-center mb-5">Featured Products</h2>
+        <div class="row">
+            @foreach (var product in Model.Take(3))
+            {
+                <div class="col-md-4 mb-4 fade-in">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" class="card-img-top" alt="@product.ProductName" loading="lazy">
+                        }
+                        <div class="card-body d-flex flex-column">
+                            <span class="product-badge">@product.Category.CategoryName</span>
+                            <h5 class="card-title">@product.ProductName</h5>
+                            <p class="card-text text-muted flex-grow-1">@(product.Description?.Length > 80 ? product.Description.Substring(0, 80) + "..." : product.Description)</p>
+                            <p class="h5 text-primary fw-bold mt-auto">$@product.Price</p>
+                            <a href="/Product/Details/@product.ProductId" class="btn btn-primary btn-custom mt-2">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="container text-center py-5">
+        <div class="alert alert-info">
+            <i class="bi bi-box-seam fs-1"></i>
+            <h5>No featured products available. Check back later!</h5>
+        </div>
+    </div>
+}

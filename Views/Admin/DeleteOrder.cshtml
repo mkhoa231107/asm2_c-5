@@ -1,0 +1,118 @@
+﻿@model ASM1.Models.Order
+@{
+    ViewData["Title"] = "Xóa Đơn Hàng";
+}
+
+<div class="container mt-4">
+    <div class="card shadow border-danger">
+        <div class="card-header bg-danger text-white">
+            <h3 class="mb-0">
+                <i class="bi bi-exclamation-triangle"></i> Xác Nhận Xóa Đơn Hàng
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <h5><i class="bi bi-warning"></i> Cảnh báo!</h5>
+                <p class="mb-0">Bạn có chắc chắn muốn xóa đơn hàng này? Hành động này không thể hoàn tác!</p>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Thông Tin Đơn Hàng</h5>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Mã đơn hàng:</th>
+                            <td>#@Model.OrderId</td>
+                        </tr>
+                        <tr>
+                            <th>Khách hàng:</th>
+                            <td>@Model.User.UserName</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>@Model.User.Email</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày đặt:</th>
+                            <td>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                        <tr>
+                            <th>Trạng thái:</th>
+                            <td>
+                                @switch (Model.Status)
+                                {
+                                    case "Pending":
+                                        <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                        break;
+                                    case "Processing":
+                                        <span class="badge bg-info">Đang xử lý</span>
+                                        break;
+                                    case "Shipped":
+                                        <span class="badge bg-primary">Đã giao</span>
+                                        break;
+                                    case "Delivered":
+                                        <span class="badge bg-success">Hoàn thành</span>
+                                        break;
+                                    case "Cancelled":
+                                        <span class="badge bg-danger">Đã hủy</span>
+                                        break;
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Tổng tiền:</th>
+                            <td><strong class="text-success">$@Model.TotalAmount.ToString("F2")</strong></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="col-md-6">
+                    <h5>Chi Tiết Sản Phẩm</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Số lượng</th>
+                                    <th>Giá</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderDetails)
+                                {
+                                    <tr>
+                                        <td>@item.Product.ProductName</td>
+                                        <td>@item.Quantity</td>
+                                        <td>$@item.Price.ToString("F2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Status != "Cancelled")
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Lưu ý:</strong> Số lượng sản phẩm trong đơn hàng này sẽ được hoàn trả vào kho.
+                </div>
+            }
+
+            <form asp-action="DeleteOrder" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="OrderId" value="@Model.OrderId" />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Xác Nhận Xóa
+                    </button>
+                    <a asp-action="Orders" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,144 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">
+        <i class="bi bi-speedometer2"></i> Admin Dashboard
+    </h2>
+
+    <div class="row g-4">
+        <!-- Card 1: Tổng sản phẩm -->
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Tổng sản phẩm</h6>
+                            <h2 class="mt-2 mb-0">@ViewBag.TotalProducts</h2>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                    </div>
+                    <a asp-action="Products" class="text-white text-decoration-none small mt-2 d-block">
+                        <i class="bi bi-arrow-right"></i> Xem chi tiết
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Tổng người dùng -->
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Người dùng</h6>
+                            <h2 class="mt-2 mb-0">@ViewBag.TotalUsers</h2>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                    <a asp-action="Users" class="text-white text-decoration-none small mt-2 d-block">
+                        <i class="bi bi-arrow-right"></i> Xem chi tiết
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Tổng đơn hàng -->
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Tổng đơn hàng</h6>
+                            <h2 class="mt-2 mb-0">@ViewBag.TotalOrders</h2>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-cart-check"></i>
+                        </div>
+                    </div>
+                    <small class="text-white d-block mt-2">Tất cả đơn hàng</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 4: Đơn hàng chờ -->
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Đơn chờ xử lý</h6>
+                            <h2 class="mt-2 mb-0">@ViewBag.PendingOrders</h2>
+                        </div>
+                        <div class="fs-1">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                    <small class="text-white d-block mt-2">Cần xử lý</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h4 class="mb-3">
+                <i class="bi bi-lightning"></i> Thao tác nhanh
+            </h4>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-plus-circle fs-1 text-primary mb-3"></i>
+                    <h5 class="card-title">Thêm sản phẩm mới</h5>
+                    <p class="card-text text-muted">Thêm sản phẩm mới vào kho hàng</p>
+                    <a asp-action="CreateProduct" class="btn btn-primary">
+                        <i class="bi bi-plus"></i> Thêm ngay
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-box-seam fs-1 text-success mb-3"></i>
+                    <h5 class="card-title">Quản lý sản phẩm</h5>
+                    <p class="card-text text-muted">Xem, sửa, xóa sản phẩm hiện có</p>
+                    <a asp-action="Products" class="btn btn-success">
+                        <i class="bi bi-list"></i> Xem danh sách
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-people fs-1 text-info mb-3"></i>
+                    <h5 class="card-title">Quản lý người dùng</h5>
+                    <p class="card-text text-muted">Quản lý tài khoản người dùng</p>
+                    <a asp-action="Users" class="btn btn-info text-white">
+                        <i class="bi bi-person-gear"></i> Quản lý
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-people fs-1 text-info mb-3"></i>
+                    <h5 class="card-title">Quản lý đơn hàng</h5>
+                    <p class="card-text text-muted">Quản lý đơn hàng</p>
+                    <a asp-action="Orders" class="btn btn-info text-white">
+                        <i class="bi bi-person-gear"></i> Quản lý
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
